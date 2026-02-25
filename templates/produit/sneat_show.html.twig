@@ -1,0 +1,171 @@
+{% extends 'base_simple.html.twig' %}
+
+{% block title %}{{ produit.nom }}{% endblock %}
+
+{% block page_header %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="mb-2">{{ produit.nom }}</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="/">Tableau de bord</a></li>
+                <li class="breadcrumb-item"><a href="{{ path('app_produit_index') }}">Produits</a></li>
+                <li class="breadcrumb-item active">
+                    <a href="{{ path('app_produit_show', {'id': produit.id}) }}">{{ produit.nom }}</a>
+                </li>
+            </ol>
+        </nav>
+    </div>
+</div>
+{% endblock %}
+
+{% block body %}
+<div class="row">
+    <div class="col-12">
+      <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="card-title mb-0">{{ produit.nom }}</h5>
+          <div>
+            <a href="{{ path('app_produit_edit', {'id': produit.id}) }}" class="btn btn-sm btn-warning">
+              <i class="bx bx-edit"></i> Modifier
+            </a>
+            <a href="{{ path('app_produit_index') }}" class="btn btn-sm btn-secondary">
+              <i class="bx bx-arrow-back"></i> Retour
+              <!-- Notifications d'expiration 
+              <div style="background:#fff;padding:20px;margin-bottom:20px;box-shadow:0 2px 4px rgba(0,0,0,0.08);">
+                  <h4 style="font-size:14px;font-weight:700;color:#2c3e50;margin-bottom:12px;border-bottom:3px solid #fcd535;padding-bottom:8px;">Produits proches de l'expiration</h4>
+                  {% if expiring is defined and expiring|length > 0 %}
+                      <ul style="list-style:none;padding-left:0;margin-bottom:0;">
+                          {% for p in expiring %}
+                              <li style="padding:6px 0;border-bottom:1px solid #f0f0f0;">
+                                  <a href="{{ path('app_produit_show', {'id': p.id}) }}" style="color:#333;text-decoration:none;flex:1;">
+                                      {{ p.nom }} <small class="text-muted">({{ p.dateExpiration|date('d/m/Y') }})</small>
+                                  </a>
+                                  <form method="POST" action="{{ path('app_produit_delete', {'id': p.id}) }}" style="margin:0 0 0 8px;" onsubmit="return confirm('Supprimer ce produit ?');">
+                                      <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ p.id) }}">
+                                      <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">&times;</button>
+                                  </form>
+                              </li>
+                          {% endfor %}
+                      </ul>
+                  {% else %}
+                      <p class="text-muted" style="font-size:13px;">Aucun produit imminent</p>
+                  {% endif %}
+              </div>-->
+            </a>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-4">
+              {% if produit.image %}
+                <img 
+                  src="{{ asset('uploads/images/' ~ produit.image) }}" 
+                  alt="{{ produit.nom }}" 
+                  class="img-fluid rounded mb-3"
+                  onerror="this.src='{{ asset('images/placeholder.png') }}'"
+                >
+              {% else %}
+                <div class="bg-light text-center py-5 rounded mb-3">
+                  <i class="bx bx-image" style="font-size: 48px; color: #ccc;"></i>
+                  <p class="text-muted">Pas d'image</p>
+                </div>
+              {% endif %}
+            </div>
+
+            <div class="col-md-8">
+              <dl class="row">
+
+                <dt class="col-sm-4">Catégorie:</dt>
+                <dd class="col-sm-8">
+                  {% if produit.categorie %}
+                    <span class="badge bg-info">{{ produit.categorie.name }}</span>
+                  {% else %}
+                    <span class="badge bg-warning">Sans catégorie</span>
+                  {% endif %}
+                </dd>
+
+                <dt class="col-sm-4">Prix:</dt>
+                <dd class="col-sm-8">
+                  <strong class="text-success h5">{{ produit.prix|number_format(2, ',', ' ') }} DTN</strong>
+                </dd>
+
+                <dt class="col-sm-4">Stock:</dt>
+                <dd class="col-sm-8">
+                  {% if produit.quantite <= 10 %}
+                    <span class="badge bg-danger">{{ produit.quantite }}</span>
+                  {% elseif produit.quantite <= 50 %}
+                    <span class="badge bg-warning">{{ produit.quantite }}</span>
+                  {% else %}
+                    <span class="badge bg-success">{{ produit.quantite }}</span>
+                  {% endif %}
+                  unités
+                </dd>
+
+                <dt class="col-sm-4">Statut:</dt>
+                <dd class="col-sm-8">
+                  {% if produit.statut == 'en promo' %}
+                    <span class="badge" style="background-color: #e91e63; color: white;">🌟 En promo</span>
+                    {% if produit.reduction %}
+                      <small>(-{{ produit.reduction }}%)</small>
+                    {% endif %}
+                  {% elseif produit.statut == 'rupture' %}
+                    <span class="badge bg-danger">🔴 Rupture</span>
+                  {% elseif produit.statut == 'en stock' %}
+                    <span class="badge bg-success">🟢 En stock</span>
+                  {% else %}
+                    <span class="badge bg-secondary">{{ produit.statut }}</span>
+                  {% endif %}
+                </dd>
+
+                <dt class="col-sm-4">Date d'expiration:</dt>
+                <dd class="col-sm-8">
+                  {% if produit.expirationDate %}
+                    {% set now = 'now'|date('Y-m-d') %}
+                    {% set futureDate = 'now'|date_modify('+30 days')|date('Y-m-d') %}
+                    {% if produit.expirationDate|date('Y-m-d') < now %}
+                      <span class="badge bg-danger">Expiré</span>
+                    {% elseif produit.expirationDate|date('Y-m-d') < futureDate %}
+                      <span class="badge bg-warning">Expire bientôt</span>
+                    {% else %}
+                      <span class="badge bg-success">Valide</span>
+                    {% endif %}
+                    {{ produit.expirationDate|date('d/m/Y') }}
+                  {% else %}
+                    <span class="text-muted">Non spécifiée</span>
+                  {% endif %}
+                </dd>
+
+                <dt class="col-sm-4">Créé le:</dt>
+                <dd class="col-sm-8">
+                  {{ produit.createdAt|date('d/m/Y H:i') }}
+                </dd>
+              </dl>
+            </div>
+          </div>
+
+          {% if produit.description %}
+            <div class="row mt-4">
+              <div class="col-12">
+                <h6 class="text-muted text-uppercase">Description</h6>
+                <p class="text-justify">{{ produit.description }}</p>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-12">
+          <form method="POST" action="{{ path('app_produit_delete', {'id': produit.id}) }}" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce produit?');">
+            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ produit.id) }}">
+            <button type="submit" class="btn btn-danger">
+              <i class="bx bx-trash"></i> Supprimer ce produit
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+</div>
+{% endblock %}

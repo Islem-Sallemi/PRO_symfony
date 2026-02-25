@@ -1,0 +1,58 @@
+{% extends 'base_simple.html.twig' %}
+
+{% block title %}Ajouter une Catégorie{% endblock %}
+
+{% block page_header %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="mb-2">Ajouter une Catégorie</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="/">Tableau de bord</a></li>
+                <li class="breadcrumb-item"><a href="{{ path('app_categorie_index') }}">Catégories</a></li>
+                <li class="breadcrumb-item active">Nouvelle</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+{% endblock %}
+
+{% block body %}
+<div class="row">
+    <div class="col-lg-8 offset-lg-2">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="card-title mb-0">
+            <i class="bx bx-plus-circle"></i> Ajouter une catégorie
+          </h5>
+        </div>
+
+        <div class="card-body">
+          {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+            <div class="mb-3">
+              {{ form_label(form.nom, 'Nom de la catégorie') }}
+              {{ form_widget(form.nom, {'attr': {'class': 'form-control form-control-lg', 'placeholder': 'Ex: Médicaments'}}) }}
+              {{ form_errors(form.nom) }}
+            </div>
+
+            <div class="mb-3">
+              {{ form_label(form.description, 'Description') }}
+              {{ form_widget(form.description, {'attr': {'class': 'form-control', 'rows': '4', 'placeholder': 'Description détaillée de la catégorie...'}}) }}
+              {{ form_errors(form.description) }}
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+              <button type="submit" class="btn btn-primary btn-lg">
+                <i class="bx bx-plus"></i> Ajouter catégorie
+              </button>
+              <a href="{{ path('app_categorie_index') }}" class="btn btn-secondary btn-lg">
+                <i class="bx bx-arrow-back"></i> Annuler
+              </a>
+            </div>
+          {{ form_end(form) }}
+        </div>
+      </div>
+    </div>
+</div>
+
+{% endblock %}

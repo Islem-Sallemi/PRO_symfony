@@ -1,0 +1,209 @@
+{% extends 'base_simple.html.twig' %}
+
+{% block title %}Modifier Produit{% endblock %}
+
+{% block page_header %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="mb-2">Modifier Produit</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="/">Tableau de bord</a></li>
+                <li class="breadcrumb-item"><a href="{{ path('app_produit_index') }}">Produits</a></li>
+                <li class="breadcrumb-item active">Modifier</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+{% endblock %}
+
+{% block body %}
+<div class="row">
+    <div class="col-lg-8 offset-lg-2">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="card-title mb-0">
+            <i class="bx bx-edit-alt"></i> Modifier le produit: {{ produit.nom }}
+          </h5>
+        </div>
+
+        <div class="card-body">
+          {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+            <div class="mb-3">
+              {{ form_label(form.nom, 'Nom du produit') }}
+              {{ form_widget(form.nom, {'attr': {'class': 'form-control form-control-lg'}}) }}
+              {{ form_errors(form.nom) }}
+            </div>
+
+            <div class="mb-3">
+              {{ form_label(form.description, 'Description') }}
+              {{ form_widget(form.description, {'attr': {'class': 'form-control', 'rows': '4'}}) }}
+              {{ form_errors(form.description) }}
+            </div>
+
+            <div class="row">
+              <div class="col-md-4">
+                <div class="mb-3">
+                  {{ form_label(form.prix, 'Prix (DTN)') }}
+                  {{ form_widget(form.prix, {'attr': {'class': 'form-control', 'step': '0.01'}}) }}
+                  {{ form_errors(form.prix) }}
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="mb-3">
+                  {{ form_label(form.quantite, 'Quantité') }}
+                  {{ form_widget(form.quantite, {'attr': {'class': 'form-control', 'type': 'number'}}) }}
+                  {{ form_errors(form.quantite) }}
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="mb-3">
+                  {{ form_label(form.categorie, 'Catégorie') }}
+                  {{ form_widget(form.categorie, {'attr': {'class': 'form-select'}}) }}
+                  {{ form_errors(form.categorie) }}
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  {{ form_label(form.dateExpiration, 'Date d\'expiration') }}
+                  {{ form_widget(form.dateExpiration, {'attr': {'class': 'form-control'}}) }}
+                  {{ form_errors(form.dateExpiration) }}
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  {{ form_label(form.image, 'Image du produit') }}
+                  {% if produit.image %}
+                    <div class="mb-3" style="display: flex; justify-content: center; align-items: center; padding: 12px; background: #f8f9fa; border-radius: 8px;">
+                      <img 
+                        src="{{ asset('uploads/images/' ~ produit.image) }}" 
+                        alt="{{ produit.nom }}" 
+                        style="max-width: 100%; max-height: 250px; border-radius: 12px; border: 2px solid #e0e0e0; box-shadow: 0 2px 8px rgba(0,0,0,0.1); padding: 4px;"
+                      >
+                    </div>
+                  {% endif %}
+                  {{ form_widget(form.image, {'attr': {'class': 'form-control', 'accept': 'image/*', 'id': 'imageInput'}}) }}
+                  {{ form_errors(form.image) }}
+                  <small class="text-muted d-block mt-2">PNG, JPG, GIF, WebP (max 5MB)</small>
+                  <!-- New image preview container -->
+                  <div id="imagePreview" class="mt-3" style="display: flex; justify-content: center; align-items: center;">
+                    <img id="previewImg" src="" alt="Aperçu" style="max-width: 100%; max-height: 250px; border-radius: 12px; display: none; border: 2px solid #e0e0e0; box-shadow: 0 2px 8px rgba(0,0,0,0.1); padding: 4px; background: #f8f9fa;">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              {{ form_label(form.statut, 'État du Stock') }}
+              {{ form_widget(form.statut, {'attr': {'class': 'form-select', 'id': 'produit_statut'}}) }}
+              {{ form_errors(form.statut) }}
+
+              <div id="reductionContainer" class="mb-3" style="display: none;">
+                {{ form_label(form.reduction, 'Pourcentage de réduction') }}
+                {{ form_widget(form.reduction, {'attr': {'class': 'form-select'}}) }}
+                {{ form_errors(form.reduction) }}
+              </div>
+            </div>
+
+            <!-- Affichage du statut sélectionné avec couleur 
+            <div class="mb-3">
+              <div id="statusBadge" class="d-inline-block">
+                <span id="statusLabel" class="badge bg-secondary">Sélectionnez un statut</span>
+              </div>
+            </div>-->
+
+            <div class="d-flex gap-2 mt-4">
+              <button type="submit" class="btn btn-primary btn-lg">
+                <i class="bx bx-check"></i> Enregistrer les modifications
+              </button>
+              <a href="{{ path('app_produit_show', {'id': produit.id}) }}" class="btn btn-secondary btn-lg">
+                <i class="bx bx-arrow-back"></i> Annuler
+              </a>
+            </div>
+            <div class="mt-3">
+              
+              </form>
+            </div>
+          {{ form_end(form) }}
+        </div>
+        <div class="row">
+        <div class="col-12">
+          <form method="POST" action="{{ path('app_produit_delete', {'id': produit.id}) }}" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce produit?');">
+            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ produit.id) }}">
+            <button type="submit" class="btn btn-danger">
+              <i class="bx bx-trash"></i> Supprimer ce produit
+            </button>
+          </form>
+        </div>
+      </div>
+      </div>
+    </div>
+</div>
+
+<script>
+  // Image preview functionality
+  document.getElementById('imageInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const img = document.getElementById('previewImg');
+        img.src = event.target.result;
+        img.style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+
+  // Status badge update functionality and reduction toggle
+  document.addEventListener('DOMContentLoaded', function() {
+    const statusSelect = document.getElementById('produit_statut');
+    const statusLabel = document.getElementById('statusLabel');
+    const reductionContainer = document.getElementById('reductionContainer');
+
+    function updateStatusBadge() {
+      const value = statusSelect.value;
+      const text = statusSelect.options[statusSelect.selectedIndex].text;
+
+      // Réinitialiser les classes
+      statusLabel.className = 'badge';
+
+      // Ajouter la couleur appropriée selon le statut
+      switch(value) {
+        case 'en stock':
+          statusLabel.className = 'badge bg-success';
+          statusLabel.textContent = '🟢 ' + text;
+          break;
+        case 'rupture':
+          statusLabel.className = 'badge bg-danger';
+          statusLabel.textContent = '🔴 ' + text;
+          break;
+        case 'en promo':
+          statusLabel.setAttribute('style', 'background-color: #e91e63; color: white;');
+          statusLabel.className = 'badge';
+          statusLabel.textContent = '🌟 ' + text;
+          break;
+        default:
+          statusLabel.className = 'badge bg-secondary';
+          statusLabel.textContent = text || 'Sélectionnez un statut';
+      }
+
+      // toggle reduction field visibility
+      if (value === 'en promo') {
+        reductionContainer.style.display = 'block';
+      } else {
+        reductionContainer.style.display = 'none';
+      }
+    }
+
+    // Mise à jour au changement du statut
+    statusSelect.addEventListener('change', updateStatusBadge);
+
+    // Mise à jour initiale au chargement
+    updateStatusBadge();
+  });
+</script>
+{% endblock %}
